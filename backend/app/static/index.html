@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BANKCORE — Core Banking Management Portal</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #111827;
+      --card-border: #1f2937;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --amber: #f59e0b;
+      --sky: #0ea5e9;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    header {
+      background: rgba(17, 24, 39, 0.95);
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(8px);
+    }
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-badge {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #0ea5e9);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.25rem; color: white;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+    .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+    .status-pill {
+      font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .nav-tabs { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .nav-tab {
+      background: transparent; border: none; color: var(--text-muted);
+      padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .nav-tab:hover { background: rgba(255, 255, 255, 0.05); color: white; }
+    .nav-tab.active { background: var(--primary); color: white; box-shadow: 0 2px 8px rgba(79, 70, 229, 0.4); }
+    .doc-link {
+      font-size: 0.8rem; font-weight: 600; color: var(--sky); text-decoration: none;
+      padding: 6px 12px; border-radius: 8px; background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(14, 165, 233, 0.25); margin-left: 6px;
+    }
+    .doc-link:hover { background: rgba(14, 165, 233, 0.2); }
+    main { flex: 1; max-width: 1200px; width: 100%; margin: 0 auto; padding: 1.5rem; }
+    .guide-banner {
+      background: linear-gradient(90deg, rgba(79,70,229,0.16), rgba(14,165,233,0.12));
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+    }
+    .guide-steps { display: flex; gap: 1.25rem; flex-wrap: wrap; font-size: 0.82rem; color: #e5e7eb; }
+    .guide-step strong { color: #818cf8; }
+    .card {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25); margin-bottom: 1.5rem;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; margin-top: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .account-card {
+      background: linear-gradient(135deg, #111827 0%, #1e293b 100%);
+      border: 1px solid var(--card-border); border-radius: 14px; padding: 1.25rem;
+    }
+    .account-card:hover { border-color: #374151; }
+    .acct-type-pill {
+      font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+      background: #374151; color: #e5e7eb; text-transform: uppercase;
+    }
+    .balance-display { font-size: 1.85rem; font-weight: 800; color: white; margin: 0.75rem 0; letter-spacing: -0.02em; }
+    .btn {
+      border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.8rem;
+      font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: white; box-shadow: 0 2px 10px rgba(79, 70, 229, 0.3); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-emerald { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .btn-emerald:hover { background: rgba(16, 185, 129, 0.3); }
+    .btn-rose { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
+    .btn-rose:hover { background: rgba(244, 63, 94, 0.3); }
+    .btn-secondary { background: #374151; color: #e5e7eb; }
+    .btn-secondary:hover { background: #4b5563; }
+    .form-group { margin-bottom: 1rem; }
+    .form-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+    .form-control {
+      width: 100%; background: #1f2937; border: 1px solid #374151; color: white;
+      padding: 10px 14px; border-radius: 10px; font-size: 0.9rem; outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.25); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
+    th {
+      color: var(--text-muted); font-weight: 600; text-transform: uppercase;
+      font-size: 0.75rem; padding: 12px 14px; border-bottom: 1px solid var(--card-border);
+    }
+    td { padding: 12px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    .toast {
+      position: fixed; top: 80px; right: 24px; background: #064e3b; color: #a7f3d0;
+      border: 1px solid #059669; padding: 12px 20px; border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4); z-index: 1000; font-weight: 600;
+      font-size: 0.9rem; display: none;
+    }
+    .toast.error { background: #881337; color: #fecdd3; border-color: #be123c; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 200;
+    }
+    .modal-box {
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 24px; max-width: 440px; width: 90%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast">Operation successful!</div>
+
+  <header>
+    <div class="header-container">
+      <div class="brand">
+        <div class="logo-badge">B</div>
+        <div>
+          <div class="brand-title">
+            BANKCORE
+            <span class="status-pill">● PostgreSQL 19 Live</span>
+          </div>
+          <div style="font-size: 0.72rem; color: var(--text-muted);">Core Banking &amp; Transaction System</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" onclick="switchTab('portal', this)">1. Customer Portal</button>
+        <button class="nav-tab" onclick="switchTab('transfer', this)">2. Transfer Money</button>
+        <button class="nav-tab" onclick="switchTab('loans', this)">3. Loans &amp; EMI</button>
+        <button class="nav-tab" onclick="switchTab('audit', this)">4. Bank Stats &amp; Audit</button>
+        <a href="/docs" target="_blank" class="doc-link">API Docs</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Quick Start Guide -->
+    <div class="guide-banner">
+      <div>
+        <div style="font-size: 0.85rem; font-weight: 700; color: white; margin-bottom: 4px;">How to Use BANKCORE:</div>
+        <div class="guide-steps">
+          <span class="guide-step"><strong>Step 1:</strong> Pick a customer below to see their accounts.</span>
+          <span class="guide-step"><strong>Step 2:</strong> Click <strong>+ Deposit</strong> or <strong>- Withdraw</strong> to change balance.</span>
+          <span class="guide-step"><strong>Step 3:</strong> Open <strong>2. Transfer Money</strong> to move funds between any 2 accounts.</span>
+          <span class="guide-step"><strong>Step 4:</strong> Open <strong>3. Loans &amp; EMI</strong> to apply for a loan.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: CUSTOMER PORTAL -->
+    <div id="tab-portal">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <label class="form-label">SELECT ACTIVE CUSTOMER</label>
+            <select id="cust-select" class="form-control" style="width: 340px;" onchange="onCustomerChange()">
+              <option>Loading customers...</option>
+            </select>
+          </div>
+          <div id="cust-details" style="font-size: 0.82rem; color: var(--text-muted);"></div>
+          <button class="btn btn-primary" onclick="openNewCustomerModal()">+ New Customer</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h3 style="font-size: 1.05rem; font-weight: 700; color: #e5e7eb;">Customer Bank Accounts</h3>
+          <button class="btn btn-secondary" onclick="openNewAccountModal()">+ Open New Account</button>
+        </div>
+        <div id="account-cards-container" class="grid-3"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1rem; display: flex; justify-content: space-between;">
+          <span>Double-Entry Chronological Ledger Statement</span>
+          <span id="ledger-acct-label" style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);"></span>
+        </h3>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Reference</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th style="text-align: right;">Amount</th>
+                <th style="text-align: right;">Balance After</th>
+              </tr>
+            </thead>
+            <tbody id="transactions-table-body">
+              <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">Select a customer above to view transactions.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: TRANSFER ENGINE -->
+    <div id="tab-transfer" style="display: none; max-width: 680px; margin: 0 auto;">
+      <div class="card">
+        <h2 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 0.25rem;">ACID Inter-Account Transfer</h2>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+          Uses PostgreSQL row locking (<span class="mono">SELECT ... FOR UPDATE</span>) and idempotency keys.
+        </p>
+
+        <form id="transfer-form" onsubmit="executeTransfer(event)">
+          <div class="form-group">
+            <label class="form-label">From Account (Debit)</label>
+            <select id="trf-src" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">To Account (Credit)</label>
+            <select id="trf-dst" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Transfer Amount (₹)</label>
+            <input type="number" id="trf-amount" class="form-control" step="0.01" min="1" placeholder="e.g. 500.00" required>
+          </div>
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between;">
+              <label class="form-label">Idempotency Key (Prevents Double-Debiting)</label>
+              <a href="javascript:void(0)" onclick="generateIdempotencyKey()" style="font-size: 0.75rem; color: var(--sky);">Regenerate</a>
+            </div>
+            <input type="text" id="trf-idemp" class="form-control mono" readonly required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description / Memo</label>
+            <input type="text" id="trf-desc" class="form-control" value="Interbank Transfer">
+          </div>
+          <button type="submit" id="trf-btn" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 0.95rem; margin-top: 0.5rem;">
+            Execute Atomic Transfer
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 3: LOANS & EMI -->
+    <div id="tab-loans" style="display: none;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+        <div class="card">
+          <h2 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 0.25rem;">Loan Application</h2>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+            Apply for a loan linked to a customer account. Interest rate is assigned by loan category.
+          </p>
+
+          <form id="loan-form" onsubmit="submitLoan(event)">
+            <div class="form-group">
+              <label class="form-label">Borrower Customer</label>
+              <select id="loan-cust" class="form-control" onchange="onLoanCustomerChange()" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Linked Servicing Account</label>
+              <select id="loan-acct" class="form-control" required></select>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label">Loan Type</label>
+                <select id="loan-type" class="form-control" onchange="onLoanTypeChange()">
+                  <option value="PERSONAL">PERSONAL (12.5%)</option>
+                  <option value="HOME">HOME (8.5%)</option>
+                  <option value="AUTO">AUTO (9.5%)</option>
+                  <option value="EDUCATION">EDUCATION (7.5%)</option>
+                  <option value="BUSINESS">BUSINESS (11.0%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Principal Amount (₹)</label>
+                <input type="number" id="loan-principal" class="form-control" value="100000" min="1000" step="1000" oninput="calculateEMI()" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Duration: <span id="term-label">24</span> Months</label>
+              <input type="range" id="loan-term" min="6" max="120" step="6" value="24" style="width: 100%; margin-top: 8px;" oninput="updateTermSlider()">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: 0.5rem;">
+              Submit Loan Application
+            </button>
+          </form>
+        </div>
+
+        <div class="card" style="background: linear-gradient(135deg, #1e1b4b 0%, #111827 100%); border-color: #312e81;">
+          <h3 style="font-size: 1rem; font-weight: 700; color: #a5b4fc; margin-bottom: 1rem;">Live EMI Calculator</h3>
+          <div style="background: rgba(0,0,0,0.3); padding: 1rem; border-radius: 12px; margin-bottom: 1rem;">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Monthly Installment (EMI)</div>
+            <div id="emi-result" style="font-size: 2rem; font-weight: 800; color: #34d399; margin: 4px 0;">₹4,731</div>
+          </div>
+          <div style="font-size: 0.85rem;">
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <span style="color: var(--text-muted);">Interest Rate</span>
+              <span id="emi-rate" style="font-weight: 600;">12.5% p.a.</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <span style="color: var(--text-muted);">Principal</span>
+              <span id="emi-principal" style="font-weight: 600;">₹100,000</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <span style="color: var(--text-muted);">Total Interest</span>
+              <span id="emi-interest" style="font-weight: 600; color: #818cf8;">₹13,537</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+              <span style="color: var(--text-muted);">Total Repayment</span>
+              <span id="emi-total" style="font-weight: 700; color: white;">₹113,537</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h3 style="font-size: 1rem; font-weight: 700;">Loan Applications &amp; Disbursement</h3>
+          <button class="btn btn-secondary" onclick="loadLoans()">Refresh Loans</button>
+        </div>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Loan No</th>
+                <th>Type</th>
+                <th>Principal</th>
+                <th>Rate</th>
+                <th>Term</th>
+                <th>Status</th>
+                <th style="text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="loans-table-body">
+              <tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Loading loans...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: BANK STATS & AUDIT -->
+    <div id="tab-audit" style="display: none;">
+      <div id="stats-container" class="grid-4"></div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+          <div>
+            <h3 style="font-size: 1.05rem; font-weight: 700;">Regulatory Audit Trail (AUDITOR / ADMIN Only)</h3>
+            <p id="staff-status-text" style="font-size: 0.78rem; color: var(--text-muted);">Protected by JWT + Role-Based Access Control (RBAC). Log in with staff username &amp; password (e.g. <span class="mono">admin</span> / <span class="mono">Admin@1234</span>).</p>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <input type="text" id="staff-username" class="form-control" style="width: 170px; padding: 6px 10px; font-size: 0.8rem;" placeholder="Username (e.g. admin)">
+            <input type="password" id="staff-pass" class="form-control" style="width: 150px; padding: 6px 10px; font-size: 0.8rem;" placeholder="Password">
+            <button class="btn btn-primary" onclick="staffLogin()">Staff Login</button>
+            <button class="btn btn-secondary" onclick="openNewStaffModal()">+ Register Staff</button>
+          </div>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Employee ID</th>
+                <th>Action</th>
+                <th>Entity Type</th>
+                <th>Entity ID</th>
+                <th>Client IP</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body">
+              <tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">Log in as AUDITOR or ADMIN above to inspect the audit trail.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Deposit / Withdraw Modal -->
+  <div id="modal-tx" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="modal-title" style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">Execute Deposit</h3>
+      <form onsubmit="submitDepositWithdraw(event)">
+        <input type="hidden" id="modal-acct-id">
+        <input type="hidden" id="modal-type">
+        <div class="form-group">
+          <label class="form-label">Target Account</label>
+          <div id="modal-acct-label" class="mono" style="background: #1f2937; padding: 8px 12px; border-radius: 8px; font-size: 0.8rem;"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Amount (₹)</label>
+          <input type="number" id="modal-amount" class="form-control" step="0.01" min="1" placeholder="e.g. 500.00" required>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 1.5rem;">
+          <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="closeModal('modal-tx')">Cancel</button>
+          <button type="submit" id="modal-submit-btn" class="btn btn-primary" style="flex: 1;">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Customer Modal -->
+  <div id="modal-cust" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">Register New Customer (18+)</h3>
+      <form onsubmit="submitNewCustomer(event)">
+        <div class="form-group"><label class="form-label">Full Name</label><input id="nc-name" class="form-control" required placeholder="e.g. Rahul Sharma"></div>
+        <div class="form-group"><label class="form-label">Email</label><input id="nc-email" type="email" class="form-control" required placeholder="rahul@example.com"></div>
+        <div class="form-group"><label class="form-label">Phone (10 digits)</label><input id="nc-phone" class="form-control" required placeholder="9876543210"></div>
+        <div class="form-group"><label class="form-label">Date of Birth</label><input id="nc-dob" type="date" class="form-control" required value="1998-05-15"></div>
+        <div class="form-group"><label class="form-label">Street Address</label><input id="nc-addr" class="form-control" required placeholder="12 MG Road"></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div class="form-group"><label class="form-label">PIN Code</label><input id="nc-pin" class="form-control" required value="560001"></div>
+          <div class="form-group"><label class="form-label">City</label><input id="nc-city" class="form-control" required value="Bengaluru"></div>
+        </div>
+        <div class="form-group"><label class="form-label">State</label><input id="nc-state" class="form-control" required value="Karnataka"></div>
+        <div style="display: flex; gap: 10px; margin-top: 1rem;">
+          <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="closeModal('modal-cust')">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Register Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Open Account Modal -->
+  <div id="modal-acct" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">Open New Bank Account</h3>
+      <form onsubmit="submitNewAccount(event)">
+        <div class="form-group">
+          <label class="form-label">Account Type</label>
+          <select id="na-type" class="form-control">
+            <option value="SAVINGS">SAVINGS</option>
+            <option value="CHECKING">CHECKING</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Opening Deposit (₹)</label>
+          <input id="na-dep" type="number" step="0.01" min="0" value="1000" class="form-control" required>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 1rem;">
+          <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="closeModal('modal-acct')">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Open Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Register Staff Modal -->
+  <div id="modal-staff" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem;">Register Bank Staff / Admin</h3>
+      <form onsubmit="submitNewStaff(event)">
+        <div class="form-group"><label class="form-label">Full Name</label><input id="ns-name" class="form-control" required placeholder="e.g. Priya Nair"></div>
+        <div class="form-group"><label class="form-label">Corporate Email</label><input id="ns-email" type="email" class="form-control" required placeholder="priya@bankcore.internal"></div>
+        <div class="form-group"><label class="form-label">Username</label><input id="ns-user" class="form-control" required minlength="3" placeholder="e.g. auditor1"></div>
+        <div class="form-group"><label class="form-label">Password (min 8 chars)</label><input id="ns-pass" type="password" class="form-control" required minlength="8" placeholder="At least 8 characters"></div>
+        <div class="form-group">
+          <label class="form-label">RBAC Role</label>
+          <select id="ns-role" class="form-control">
+            <option value="ADMIN">ADMIN (Full Access)</option>
+            <option value="AUDITOR">AUDITOR (Audit Trail)</option>
+            <option value="MANAGER">MANAGER (Branch Manager)</option>
+            <option value="TELLER">TELLER (Front Desk)</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 1rem;">
+          <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="closeModal('modal-staff')">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Create Staff</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API = "/api/v1";
+    const LOAN_RATES = { PERSONAL: 12.5, HOME: 8.5, AUTO: 9.5, EDUCATION: 7.5, BUSINESS: 11.0 };
+    let allCustomers = [];
+    let allAccounts = [];
+    let selectedCustId = null;
+    let staffToken = null;
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById("toast");
+      t.innerText = msg;
+      t.className = isError ? "toast error" : "toast";
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 4500);
+    }
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      ["portal", "transfer", "loans", "audit"].forEach(t => {
+        document.getElementById(`tab-${t}`).style.display = t === tabId ? "block" : "none";
+      });
+      if (tabId === "transfer") { populateTransferDropdowns(); generateIdempotencyKey(); }
+      if (tabId === "loans") { populateLoanDropdowns(); calculateEMI(); loadLoans(); }
+      if (tabId === "audit") { loadStats(); if (staffToken) loadAuditLogs(); }
+    }
+
+    async function init() {
+      await loadCustomers();
+      await loadAllAccounts();
+      calculateEMI();
+    }
+
+    async function loadCustomers() {
+      try {
+        const res = await fetch(`${API}/customers/?page=1&size=50`);
+        const data = await res.json();
+        allCustomers = data.items || [];
+        const sel = document.getElementById("cust-select");
+        if (allCustomers.length === 0) {
+          sel.innerHTML = `<option value="">No customers found</option>`;
+          return;
+        }
+        sel.innerHTML = allCustomers.map(c => `<option value="${c.customer_id}">${c.full_name} (${c.email})</option>`).join("");
+        if (!selectedCustId || !allCustomers.find(c => c.customer_id === selectedCustId)) {
+          selectedCustId = allCustomers[0].customer_id;
+        }
+        sel.value = selectedCustId;
+        const active = allCustomers.find(c => c.customer_id === selectedCustId);
+        if (active) renderCustomerDetails(active);
+        await loadCustomerAccounts(selectedCustId);
+      } catch (e) {
+        console.error(e);
+        showToast("Failed to load customers from API", true);
+      }
+    }
+
+    function renderCustomerDetails(c) {
+      document.getElementById("cust-details").innerHTML = `
+        <div><strong>KYC:</strong> <span style="color: ${c.kyc_status === 'VERIFIED' ? 'var(--emerald)' : 'var(--amber)'}">${c.kyc_status}</span> | <strong>Phone:</strong> ${c.phone}</div>
+        <div><strong>Address:</strong> ${c.street_address}, PIN: ${c.postal_code}</div>
+      `;
+    }
+
+    async function onCustomerChange() {
+      selectedCustId = document.getElementById("cust-select").value;
+      const c = allCustomers.find(x => x.customer_id === selectedCustId);
+      if (c) renderCustomerDetails(c);
+      await loadCustomerAccounts(selectedCustId);
+    }
+
+    async function loadAllAccounts() {
+      try {
+        const res = await fetch(`${API}/accounts/?page=1&size=100`);
+        const data = await res.json();
+        allAccounts = data.items || [];
+      } catch (e) { console.error(e); }
+    }
+
+    async function loadCustomerAccounts(custId) {
+      if (!custId) return;
+      try {
+        const res = await fetch(`${API}/customers/${custId}/accounts`);
+        const accts = await res.json();
+        const container = document.getElementById("account-cards-container");
+        if (!Array.isArray(accts) || accts.length === 0) {
+          container.innerHTML = `<div style="grid-column: 1/-1; padding: 2rem; text-align: center; color: var(--text-muted); background: var(--card-bg); border-radius: 12px;">No accounts for this customer yet. Click <strong>+ Open New Account</strong> above!</div>`;
+          document.getElementById("transactions-table-body").innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No accounts available.</td></tr>`;
+          return;
+        }
+
+        container.innerHTML = accts.map(a => `
+          <div class="account-card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div>
+                <span class="acct-type-pill">${a.account_type}</span>
+                <div class="mono" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">${a.account_number}</div>
+              </div>
+              <span class="status-pill">${a.status}</span>
+            </div>
+            <div style="margin: 0.85rem 0;">
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Available Balance</div>
+              <div class="balance-display">₹${parseFloat(a.balance).toLocaleString('en-IN', {minimumFractionDigits: 2})}</div>
+            </div>
+            <div style="display: flex; gap: 8px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 10px;">
+              <button class="btn btn-emerald" style="flex: 1;" onclick="openTxModal('${a.account_id}', '${a.account_number}', 'DEPOSIT')">+ Deposit</button>
+              <button class="btn btn-rose" style="flex: 1;" onclick="openTxModal('${a.account_id}', '${a.account_number}', 'WITHDRAWAL')">- Withdraw</button>
+              <button class="btn btn-secondary" onclick="loadTransactions('${a.account_id}', '${a.account_number}')">Ledger</button>
+            </div>
+          </div>
+        `).join("");
+
+        await loadTransactions(accts[0].account_id, accts[0].account_number);
+      } catch (e) { console.error(e); }
+    }
+
+    async function loadTransactions(acctId, acctNum) {
+      document.getElementById("ledger-acct-label").innerText = `Account: ${acctNum}`;
+      try {
+        const res = await fetch(`${API}/transactions/?account_id=${acctId}&page=1&size=25`);
+        const data = await res.json();
+        const txs = data.items || [];
+        const tbody = document.getElementById("transactions-table-body");
+        if (txs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No transaction ledger entries recorded yet.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = txs.map(t => {
+          const isCr = t.transaction_type === "DEPOSIT" || t.transaction_type === "TRANSFER_CREDIT";
+          return `
+            <tr>
+              <td class="mono" style="color: var(--text-muted); font-size: 0.78rem;">${new Date(t.transaction_date).toLocaleString()}</td>
+              <td class="mono" style="font-size: 0.78rem;">${t.reference_number || '—'}</td>
+              <td><span style="font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: ${isCr ? 'rgba(16,185,129,0.15)' : 'rgba(244,63,94,0.15)'}; color: ${isCr ? 'var(--emerald)' : 'var(--rose)'}">${t.transaction_type}</span></td>
+              <td style="color: #d1d5db;">${t.description}</td>
+              <td class="mono" style="text-align: right; font-weight: 700; color: ${isCr ? 'var(--emerald)' : 'var(--rose)'}">${isCr ? '+' : '-'}₹${parseFloat(t.amount).toFixed(2)}</td>
+              <td class="mono" style="text-align: right; font-weight: 600;">₹${parseFloat(t.balance_after).toFixed(2)}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (e) { console.error(e); }
+    }
+
+    function openTxModal(acctId, acctNum, type) {
+      document.getElementById("modal-acct-id").value = acctId;
+      document.getElementById("modal-type").value = type;
+      document.getElementById("modal-title").innerText = type === 'DEPOSIT' ? 'Cash Deposit' : 'Cash Withdrawal';
+      document.getElementById("modal-acct-label").innerText = `Account Number: ${acctNum}`;
+      document.getElementById("modal-submit-btn").innerText = `Confirm ${type}`;
+      document.getElementById("modal-amount").value = "";
+      document.getElementById("modal-tx").style.display = "flex";
+    }
+
+    function openNewCustomerModal() { document.getElementById("modal-cust").style.display = "flex"; }
+    function openNewAccountModal() {
+      if (!selectedCustId) { showToast("Select a customer first", true); return; }
+      document.getElementById("modal-acct").style.display = "flex";
+    }
+    function openNewStaffModal() { document.getElementById("modal-staff").style.display = "flex"; }
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+    async function submitDepositWithdraw(e) {
+      e.preventDefault();
+      const acctId = document.getElementById("modal-acct-id").value;
+      const type = document.getElementById("modal-type").value;
+      const amt = parseFloat(document.getElementById("modal-amount").value);
+      const endpoint = type === "DEPOSIT" ? "/transactions/deposit" : "/transactions/withdraw";
+
+      try {
+        const res = await fetch(`${API}${endpoint}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ account_id: acctId, amount: amt, description: `Portal Counter ${type}` })
+        });
+        if (res.ok) {
+          showToast(`${type} of ₹${amt.toFixed(2)} processed!`);
+          closeModal("modal-tx");
+          await loadCustomerAccounts(selectedCustId);
+          await loadAllAccounts();
+        } else {
+          const err = await res.json();
+          showToast(err.detail || "Transaction failed", true);
+        }
+      } catch (err) { showToast("Network error executing transaction", true); }
+    }
+
+    async function submitNewCustomer(e) {
+      e.preventDefault();
+      const payload = {
+        full_name: document.getElementById("nc-name").value,
+        email: document.getElementById("nc-email").value,
+        phone: document.getElementById("nc-phone").value,
+        date_of_birth: document.getElementById("nc-dob").value,
+        street_address: document.getElementById("nc-addr").value,
+        postal_code: document.getElementById("nc-pin").value,
+        city: document.getElementById("nc-city").value,
+        state: document.getElementById("nc-state").value,
+      };
+      try {
+        const res = await fetch(`${API}/customers/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`Customer ${data.full_name} registered!`);
+          selectedCustId = data.customer_id;
+          closeModal("modal-cust");
+          await loadCustomers();
+        } else {
+          showToast(data.detail || "Registration failed", true);
+        }
+      } catch (err) { showToast("Error registering customer", true); }
+    }
+
+    async function submitNewAccount(e) {
+      e.preventDefault();
+      const payload = {
+        customer_id: selectedCustId,
+        account_type: document.getElementById("na-type").value,
+        initial_deposit: parseFloat(document.getElementById("na-dep").value),
+        ownership_type: "PRIMARY"
+      };
+      try {
+        const res = await fetch(`${API}/accounts/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`Opened ${data.account_type} account ${data.account_number}!`);
+          closeModal("modal-acct");
+          await loadAllAccounts();
+          await loadCustomerAccounts(selectedCustId);
+        } else {
+          showToast(data.detail || "Failed to open account", true);
+        }
+      } catch (err) { showToast("Error opening account", true); }
+    }
+
+    function populateTransferDropdowns() {
+      const src = document.getElementById("trf-src");
+      const dst = document.getElementById("trf-dst");
+      const opts = allAccounts.map(a => `<option value="${a.account_id}">${a.account_number} (${a.account_type} - ₹${parseFloat(a.balance).toFixed(2)})</option>`).join("");
+      src.innerHTML = opts;
+      dst.innerHTML = opts;
+      if (allAccounts.length >= 2) dst.selectedIndex = 1;
+    }
+
+    function generateIdempotencyKey() {
+      const uuid = ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c =>
+        (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+      );
+      document.getElementById("trf-idemp").value = `TRF-CLI-${uuid.substring(0, 16)}`;
+    }
+
+    async function executeTransfer(e) {
+      e.preventDefault();
+      const srcId = document.getElementById("trf-src").value;
+      const dstId = document.getElementById("trf-dst").value;
+      const amt = parseFloat(document.getElementById("trf-amount").value);
+      const idemp = document.getElementById("trf-idemp").value;
+      const desc = document.getElementById("trf-desc").value;
+      if (srcId === dstId) { showToast("Source and destination accounts must be different!", true); return; }
+
+      const btn = document.getElementById("trf-btn");
+      btn.innerText = "Locking Rows & Transferring...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`${API}/transactions/transfer`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            source_account_id: srcId, destination_account_id: dstId,
+            amount: amt, idempotency_key: idemp, description: desc
+          })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`Transferred ₹${amt.toFixed(2)} atomically! Ref: ${data.reference_number}`);
+          document.getElementById("trf-amount").value = "";
+          generateIdempotencyKey();
+          await loadAllAccounts();
+          populateTransferDropdowns();
+          await loadCustomerAccounts(selectedCustId);
+        } else {
+          showToast(data.detail || "Transfer rejected", true);
+        }
+      } catch (err) {
+        showToast("Network error executing transfer", true);
+      } finally {
+        btn.innerText = "Execute Atomic Transfer";
+        btn.disabled = false;
+      }
+    }
+
+    function populateLoanDropdowns() {
+      document.getElementById("loan-cust").innerHTML = allCustomers.map(c => `<option value="${c.customer_id}">${c.full_name}</option>`).join("");
+      onLoanCustomerChange();
+    }
+
+    async function onLoanCustomerChange() {
+      const custId = document.getElementById("loan-cust").value;
+      if (!custId) return;
+      const res = await fetch(`${API}/customers/${custId}/accounts`);
+      const accts = await res.json();
+      const acctSel = document.getElementById("loan-acct");
+      if (Array.isArray(accts) && accts.length > 0) {
+        acctSel.innerHTML = accts.map(a => `<option value="${a.account_id}">${a.account_number} (${a.account_type})</option>`).join("");
+      } else {
+        acctSel.innerHTML = allAccounts.map(a => `<option value="${a.account_id}">${a.account_number} (${a.account_type})</option>`).join("");
+      }
+    }
+
+    function onLoanTypeChange() { calculateEMI(); }
+    function updateTermSlider() {
+      document.getElementById("term-label").innerText = document.getElementById("loan-term").value;
+      calculateEMI();
+    }
+
+    function calculateEMI() {
+      const P = parseFloat(document.getElementById("loan-principal").value) || 0;
+      const loanType = document.getElementById("loan-type").value;
+      const annualRate = LOAN_RATES[loanType] || 10.5;
+      const n = parseInt(document.getElementById("loan-term").value) || 1;
+      if (P <= 0 || n <= 0) return;
+
+      const r = (annualRate / 12) / 100;
+      const factor = Math.pow(1 + r, n);
+      const emi = (P * r * factor) / (factor - 1);
+      const totalPayment = emi * n;
+      const totalInterest = totalPayment - P;
+
+      document.getElementById("emi-rate").innerText = `${annualRate}% p.a.`;
+      document.getElementById("emi-result").innerText = `₹${Math.round(emi).toLocaleString('en-IN')}`;
+      document.getElementById("emi-principal").innerText = `₹${P.toLocaleString('en-IN')}`;
+      document.getElementById("emi-interest").innerText = `₹${Math.round(totalInterest).toLocaleString('en-IN')}`;
+      document.getElementById("emi-total").innerText = `₹${Math.round(totalPayment).toLocaleString('en-IN')}`;
+    }
+
+    async function submitLoan(e) {
+      e.preventDefault();
+      const payload = {
+        customer_id: document.getElementById("loan-cust").value,
+        account_id: document.getElementById("loan-acct").value,
+        loan_type: document.getElementById("loan-type").value,
+        principal_amount: parseFloat(document.getElementById("loan-principal").value),
+        term_months: parseInt(document.getElementById("loan-term").value)
+      };
+      try {
+        const res = await fetch(`${API}/loans/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const l = await res.json();
+        if (res.ok) {
+          showToast(`Loan ${l.loan_number} submitted! Est. EMI: ₹${l.monthly_installment_estimate}`);
+          await loadLoans();
+        } else {
+          showToast(l.detail || "Failed to submit loan", true);
+        }
+      } catch (err) { showToast("Network error submitting loan", true); }
+    }
+
+    async function loadLoans() {
+      try {
+        const res = await fetch(`${API}/loans/?page=1&size=20`);
+        const data = await res.json();
+        const loans = data.items || [];
+        const tbody = document.getElementById("loans-table-body");
+        if (loans.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">No loan applications yet.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = loans.map(l => {
+          let actions = "";
+          if (l.status === "APPLIED") {
+            actions = `<button class="btn btn-emerald" onclick="evaluateLoan('${l.loan_id}', 'APPROVED')">Approve</button> <button class="btn btn-rose" onclick="evaluateLoan('${l.loan_id}', 'REJECTED')">Reject</button>`;
+          } else if (l.status === "APPROVED") {
+            actions = `<button class="btn btn-primary" onclick="evaluateLoan('${l.loan_id}', 'DISBURSED')">Disburse Funds</button>`;
+          } else {
+            actions = `<span style="color: var(--text-muted); font-size: 0.78rem;">${l.status}</span>`;
+          }
+          return `
+            <tr>
+              <td class="mono" style="font-size: 0.78rem;">${l.loan_number}</td>
+              <td>${l.loan_type}</td>
+              <td class="mono">₹${parseFloat(l.principal_amount).toLocaleString('en-IN')}</td>
+              <td>${l.interest_rate}%</td>
+              <td>${l.term_months} mo</td>
+              <td><span class="status-pill">${l.status}</span></td>
+              <td style="text-align: right;">${actions}</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (e) { console.error(e); }
+    }
+
+    async function evaluateLoan(loanId, newStatus) {
+      try {
+        const res = await fetch(`${API}/loans/${loanId}/evaluate`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: newStatus })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`Loan ${data.loan_number} marked as ${newStatus}!`);
+          await loadLoans();
+          await loadAllAccounts();
+          await loadCustomerAccounts(selectedCustId);
+        } else {
+          showToast(data.detail || "Failed to update loan", true);
+        }
+      } catch (e) { showToast("Error updating loan", true); }
+    }
+
+    async function loadStats() {
+      try {
+        const res = await fetch(`${API}/dashboard/metrics`);
+        const s = await res.json();
+        document.getElementById("stats-container").innerHTML = `
+          <div class="card" style="margin-bottom: 0;">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Total Customers / Accounts</div>
+            <div style="font-size: 1.5rem; font-weight: 800; color: var(--sky); margin-top: 4px;">${s.total_customers} / ${s.total_accounts}</div>
+          </div>
+          <div class="card" style="margin-bottom: 0;">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Total Deposit Volume</div>
+            <div style="font-size: 1.5rem; font-weight: 800; color: var(--emerald); margin-top: 4px;">₹${parseFloat(s.total_deposit_volume || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}</div>
+          </div>
+          <div class="card" style="margin-bottom: 0;">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Total Transfer Volume</div>
+            <div style="font-size: 1.5rem; font-weight: 800; color: #a5b4fc; margin-top: 4px;">₹${parseFloat(s.total_transfer_volume || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}</div>
+          </div>
+          <div class="card" style="margin-bottom: 0;">
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Active Loans (${s.total_active_loans || 0})</div>
+            <div style="font-size: 1.5rem; font-weight: 800; color: var(--amber); margin-top: 4px;">₹${parseFloat(s.total_loan_portfolio_value || 0).toLocaleString('en-IN', {minimumFractionDigits: 2})}</div>
+          </div>
+        `;
+      } catch (e) { console.error(e); }
+    }
+
+    async function staffLogin() {
+      const username = document.getElementById("staff-username").value.trim();
+      const password = document.getElementById("staff-pass").value;
+      if (!username || !password) {
+        showToast("Enter staff username and password", true);
+        return;
+      }
+      try {
+        const res = await fetch(`${API}/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          staffToken = data.access_token;
+          document.getElementById("staff-status-text").innerHTML = `Authenticated as <strong style="color: var(--emerald);">${data.username} (${data.role})</strong>`;
+          showToast(`Logged in as ${data.username} (${data.role})!`);
+          await loadAuditLogs();
+        } else {
+          showToast(data.detail || "Login failed", true);
+        }
+      } catch (e) { showToast("Login request failed", true); }
+    }
+
+    async function submitNewStaff(e) {
+      e.preventDefault();
+      const payload = {
+        full_name: document.getElementById("ns-name").value,
+        email: document.getElementById("ns-email").value,
+        username: document.getElementById("ns-user").value,
+        password: document.getElementById("ns-pass").value,
+        role: document.getElementById("ns-role").value,
+      };
+      try {
+        const res = await fetch(`${API}/auth/register-staff`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast(`Staff ${data.username} (${data.role}) created! You can log in now.`);
+          document.getElementById("staff-username").value = data.username;
+          closeModal("modal-staff");
+        } else {
+          showToast(data.detail || "Failed to register staff", true);
+        }
+      } catch (err) { showToast("Network error registering staff", true); }
+    }
+
+    async function loadAuditLogs() {
+      if (!staffToken) return;
+      try {
+        const res = await fetch(`${API}/audit-logs/?page=1&size=25`, {
+          headers: { "Authorization": `Bearer ${staffToken}` }
+        });
+        const data = await res.json();
+        const tbody = document.getElementById("audit-table-body");
+        if (!res.ok) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--rose); padding: 2rem;">${data.detail || 'Access denied (AUDITOR or ADMIN role required)'}</td></tr>`;
+          return;
+        }
+        const logs = data.items || [];
+        if (logs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 2rem;">No audit records found.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = logs.map(l => `
+          <tr>
+            <td class="mono" style="color: var(--text-muted); font-size: 0.78rem;">${new Date(l.timestamp).toLocaleString()}</td>
+            <td class="mono" style="font-size: 0.78rem; color: #e5e7eb;">${l.employee_id ? l.employee_id.substring(0, 13) + '...' : 'System'}</td>
+            <td><span style="font-size: 0.7rem; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: rgba(99,102,241,0.2); color: #a5b4fc;">${l.action}</span></td>
+            <td>${l.entity_type}</td>
+            <td class="mono" style="font-size: 0.78rem; color: var(--text-muted);">${l.entity_id ? l.entity_id.substring(0, 13) + '...' : '—'}</td>
+            <td class="mono" style="font-size: 0.78rem;">${l.ip_address || '127.0.0.1'}</td>
+          </tr>
+        `).join("");
+      } catch (e) { console.error(e); }
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
